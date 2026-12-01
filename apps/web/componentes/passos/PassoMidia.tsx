@@ -195,6 +195,7 @@ export function ListaMidia({ pag, linhaId, vazio }: { pag: TipoPagina; linhaId: 
             title={escondida ? 'Mostrar de novo' : 'Esconder: o lugar fica sem imagem ou vídeo'} onClick={() => esconder(b, o.caminho)}>
             {escondida ? <IconeOlhoFechado /> : <IconeOlho />}
           </button>
+          {src && <a className="ico" href={src} download={nome} aria-label={`Baixar ${nome}`} title="Baixar o arquivo"><IconeBaixar /></a>}
           <button type="button" className="ico perigo" aria-label={`Excluir ${nome}`} title="Excluir o arquivo" onClick={() => setExcluir(o.arquivo)}><IconeLixeira /></button>
         </span>
         {excluir === o.arquivo && (
@@ -277,6 +278,9 @@ function IconeOlho() {
 }
 function IconeOlhoFechado() {
   return <svg {...svg}><path d="M3 3l18 18" /><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.3 6.3A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.7-1.8" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>;
+}
+function IconeBaixar() {
+  return <svg {...svg}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>;
 }
 function IconeLixeira() {
   return <svg {...svg}><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v6M14 11v6" /></svg>;

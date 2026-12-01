@@ -4,6 +4,7 @@ import { PassoConferir } from './PassoConferir';
 import { PassoEvento } from './PassoEvento';
 import { PassoMidia } from './PassoMidia';
 import { PassoPaginas } from './PassoPaginas';
+import { PassoPastas } from './PassoPastas';
 import { PassoPatrocinios } from './PassoPatrocinios';
 import { PassoPos } from './PassoPos';
 import { PassoPublicar } from './PassoPublicar';
@@ -15,6 +16,7 @@ export function PassoAtual({ passo }: { passo: string }) {
   switch (passo) {
     case 'evento': return <PassoEvento />;
     case 'paginas': return <PassoPaginas />;
+    case 'pastas': return <PassoPastas />;
     case 'variaveis': return <PassoVariaveis />;
     case 'cadastro': return <PassoCadastro />;
     case 'midia': return <PassoMidia />;

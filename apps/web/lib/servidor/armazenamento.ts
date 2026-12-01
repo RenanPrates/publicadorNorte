@@ -28,6 +28,8 @@ export interface Armazenamento {
   adicionarMidia(slug: string, arquivos: ArquivoMidia[]): Promise<void>;
   /** remove os arquivos indicados, ou toda a mídia do evento se nenhum for indicado */
   removerMidia(slug: string, caminhos?: string[]): Promise<void>;
+  /** muda arquivos de caminho (passo Pastas), num commit só; o conteúdo não muda */
+  moverMidia(slug: string, movimentos: { de: string; para: string }[]): Promise<void>;
   /** banco geral de patrocinadores (um só para todos os eventos) */
   lerBanco(): Promise<{ banco: BancoPatrocinios; versao: string }>;
   /** grava se ninguém tiver gravado depois da `versao` lida; senão lança Conflito */
@@ -261,6 +263,22 @@ export class ArmazenamentoGitHub implements Armazenamento {
       const alvo = caminhos ? new Set(caminhos.map((c) => pre + c)) : null;
       const apagar = [...atuais.keys()].filter((p) => p.startsWith(pre) && (!alvo || alvo.has(p)));
       return { mudancas: new Map(apagar.map((p) => [p, null])), resultado: null };
+    });
+  }
+
+  async moverMidia(slug: string, movimentos: { de: string; para: string }[]): Promise<void> {
+    await this.gh.alterar(this.branch, `Move ${movimentos.length} arquivo(s) de mídia de ${slug}`, async (atuais) => {
+      if (!atuais.has(pasta(slug) + ARQ_EVENTO)) throw new NaoEncontrado('Evento não encontrado.');
+      const pre = pasta(slug) + MIDIA;
+      const saindo = new Set(movimentos.map((m) => m.de));
+      const mudancas: Mudancas = new Map();
+      for (const m of movimentos) {
+        if (!atuais.has(pre + m.de)) throw new NaoEncontrado(`O arquivo ${m.de} não existe mais. Recarregue a página.`);
+        if (atuais.has(pre + m.para) && !saindo.has(m.para)) throw new Conflito(`Já existe um arquivo em ${m.para}.`);
+        mudancas.set(pre + m.de, null);
+      }
+      for (const m of movimentos) mudancas.set(pre + m.para, atuais.get(pre + m.de)!);
+      return { mudancas, resultado: null };
     });
   }
 

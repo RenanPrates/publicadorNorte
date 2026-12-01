@@ -29,6 +29,7 @@ export type { ResultadoConversao, CardPreenchido } from './conversor';
 export { aplicarSeo, colocarGtm, idGtm, lerSeo, resolverSeo, type Seo, type SeoPagina, type TextosSeo, type ValoresSeo } from './seo';
 export { colocarModulos, htmlModulo, limparSvg, pintar as pintarSvg, ehModulo, PREFIXO_MODULO, type ModuloImagem } from './modulos';
 export { secoesDe, removerSecoes, reordenarSecoes, ordemFinal, ocultasDaPagina, temRodapeHtml, RODAPE_HTML, type Secao, type EscolhaSecoes } from './secoes';
+export { colocarCopias, comCopias, copiavel, htmlCopia, idCopia, lerIdCopia, origemCopia, proximaCopia, type CopiaSecao, type CopiasSecoes } from './copias';
 export {
   montarRodape, colocarRodape, rodapeDaPagina, linkFonte, urlSegura, caminhoSeguro, REDES, RODAPE_PADRAO, FONTES_SUGERIDAS,
   type ConfigRodape, type EscolhaRodape, type RedeSocial,

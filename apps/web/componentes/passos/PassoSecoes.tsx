@@ -1,6 +1,7 @@
 'use client';
-// Seções da página: ordem (arrastar muda a ordem na página gerada) e mostrar/esconder, no evento todo e por cidade.
-import { colocarModulos, ehModulo, FORMATOS, NOME_PAGINA, ordemFinal, RODAPE_HTML, secoesDe, temRodapeHtml, type TipoPagina } from '@norte/motor';
+// Seções da página: ordem (arrastar muda a ordem na página gerada), mostrar/esconder (no evento todo e por cidade)
+// e duplicar (a cópia tem textos e imagens próprios, que começam iguais aos da original).
+import { colocarCopias, colocarModulos, ehModulo, FORMATOS, lerIdCopia, NOME_PAGINA, ordemFinal, proximaCopia, RODAPE_HTML, secoesDe, temRodapeHtml, type TipoPagina } from '@norte/motor';
 import Link from 'next/link';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { gerarEvento } from '@/lib/comum/montagem';
@@ -37,7 +38,10 @@ function Secoes() {
   const html = modelos[pag];
   // seções do HTML + módulos de imagem (entram como seções no fim; a ordem salva põe cada um no lugar)
   const mods = modulosDe(evento, pag);
-  const detectadas = useMemo(() => (html == null ? [] : secoesDe(colocarModulos(html, mods))), [html, mods]);
+  const copias = evento.secoes?.copias?.[pag];
+  const detectadas = useMemo(() => (html == null ? [] : secoesDe(colocarModulos(colocarCopias(html, copias), mods))), [html, mods, copias]);
+  const [aviso, setAviso] = useState('');
+  const [tirando, setTirando] = useState<string | null>(null);
   // na ordem escolhida (as novas entram depois da que vinha antes delas no HTML)
   const secoes = useMemo(() => {
     const porId = new Map(detectadas.map((s) => [s.id, s]));
@@ -69,6 +73,30 @@ function Secoes() {
       if (!Object.keys(mapa).length) delete s.porLinha[linhaId];
     });
   }
+  /** cópia nova logo depois da original: textos e imagens começam iguais e mudam nos campos _copiaN */
+  function duplicar(id: string, nome: string) {
+    const n = proximaCopia(copias, id);
+    alterar((e) => {
+      const s = garantir(e);
+      s.copias = { ...(s.copias || {}), [pag]: [...(s.copias?.[pag] || []), { de: id, n }] };
+    });
+    setAviso(`"${nome}" duplicada (cópia ${n}). Ela começa igual à original; para mudar textos e imagens só nela, use os campos terminados em _copia${n} no Cadastro e na Mídia.`);
+  }
+  /** tira a cópia da página; os textos e imagens preenchidos para ela ficam guardados (voltam se duplicar de novo com o mesmo número) */
+  function tirarCopia(id: string) {
+    const c = lerIdCopia(id);
+    if (!c) return;
+    alterar((e) => {
+      const s = garantir(e);
+      s.copias = { ...(s.copias || {}), [pag]: (s.copias?.[pag] || []).filter((x) => !(x.de === c.de && x.n === c.n)) };
+      const k = chave(id);
+      s.ocultas = (s.ocultas || []).filter((x) => x !== k);
+      for (const l of Object.keys(s.porLinha || {})) { delete s.porLinha![l][k]; if (!Object.keys(s.porLinha![l]).length) delete s.porLinha![l]; }
+      if (s.ordem?.[pag]) s.ordem = { ...s.ordem, [pag]: s.ordem[pag]!.filter((x) => x !== id) };
+    });
+    setTirando(null);
+    setAviso('');
+  }
   const reordenar = (de: number, para: number) =>
     alterar((e) => {
       const s = garantir(e);
@@ -84,7 +112,7 @@ function Secoes() {
 
   return (
     <>
-      <Cabecalho passo="secoes" titulo="Seções da página">Arraste para mudar a ordem das seções na página. Esconda o que não deve aparecer, no evento todo ou só numa cidade. Dá para pôr módulos de imagem entre as seções. A prévia mostra o resultado.</Cabecalho>
+      <Cabecalho passo="secoes" titulo="Seções da página">Arraste para mudar a ordem das seções na página. Esconda o que não deve aparecer, no evento todo ou só numa cidade. Duplique uma seção para ter uma versão com textos e imagens próprios. Dá para pôr módulos de imagem entre as seções. A prévia mostra o resultado.</Cabecalho>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <div className="seg" role="group" aria-label="Página">
           {paginas.map((k) => <button key={k} type="button" aria-pressed={pag === k} onClick={() => setPag(k)}>{NOME_PAGINA[k]}</button>)}
@@ -101,6 +129,7 @@ function Secoes() {
           <button className="btn sm ghost" type="button" onClick={() => alterar((e) => { const s = garantir(e); const o = { ...(s.ordem || {}) }; delete o[pag]; s.ordem = o; })}>Voltar à ordem do HTML</button>
         )}
       </div>
+      {aviso && <div className="w-item ok"><span className="ic">✓</span><div>{aviso}</div></div>}
       <div className="split">
         <div className="stack" style={{ minWidth: 0 }}>
           {!secoes.length ? (
@@ -111,10 +140,14 @@ function Secoes() {
                 const geralVisivel = !ocultaGeral(s.id);
                 const exc = excecao(s.id);
                 const aqui = porCidade && cidade ? exc ?? geralVisivel : geralVisivel;
+                const copia = lerIdCopia(s.id);
                 return (
                   <div key={s.id} id={'secao-' + s.id} className={'secao-item' + (aqui ? '' : ' escondida')} {...alvo(i)}>
                     <Alca i={i} total={secoes.length} alca={alca} mover={reordenar} rotulo={s.nome} />
-                    <div className="secao-nome"><b>{s.nome}</b>{ehModulo(s.id) ? <span className="small muted">módulo de imagem</span> : <span className="mono small muted">#{s.id}</span>}</div>
+                    <div className="secao-nome">
+                      <b>{s.nome}{copia && ` · cópia ${copia.n}`}</b>
+                      {ehModulo(s.id) ? <span className="small muted">módulo de imagem</span> : <span className="mono small muted">#{s.id}{copia && ` · campos com _copia${copia.n}`}</span>}
+                    </div>
                     <div className="secao-controles">
                       <span className="small muted">Evento todo</span>
                       <span className="seg" role="group" aria-label={`${s.nome} no evento todo`}>
@@ -131,6 +164,20 @@ function Secoes() {
                         </select>
                       )}
                     </div>
+                    {!ehModulo(s.id) && (
+                      <div className="secao-acoes">
+                        {copia
+                          ? <button className="btn sm ghost" type="button" onClick={() => setTirando(s.id)}>Tirar cópia</button>
+                          : <button className="btn sm ghost" type="button" onClick={() => duplicar(s.id, s.nome)} title="Cria uma cópia logo abaixo, com textos e imagens próprios (começam iguais)">Duplicar</button>}
+                      </div>
+                    )}
+                    {tirando === s.id && (
+                      <div className="w-item warn" style={{ gridColumn: '1 / -1' }}><span className="ic">!</span><div>
+                        <b>Tirar a cópia {copia?.n} de "{s.nome}"?</b>Ela sai da página em todas as cidades. Os textos e imagens preenchidos para ela ficam guardados.{' '}
+                        <button className="btn sm danger-fill" type="button" onClick={() => tirarCopia(s.id)}>Tirar</button>{' '}
+                        <button className="btn sm ghost" type="button" onClick={() => setTirando(null)}>Não</button>
+                      </div></div>
+                    )}
                     {ehModulo(s.id) && <EditorModulo pag={pag} id={s.id} />}
                   </div>
                 );

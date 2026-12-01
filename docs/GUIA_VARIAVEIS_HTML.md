@@ -631,6 +631,7 @@ No passo **Seções**, quem publica esconde partes da página (no evento todo ou
 - Links para a seção usam `href="#nome"`; quando ela é escondida, o publicador tira os links junto.
 - Cada seção se sustenta sozinha (fundo, cor, espaçamento) e o layout fica bonito sem ela e em outra ordem.
 - Duas versões de um mesmo módulo (ex.: "Visite · roteiro" e "Visite · uma cidade") podem vir as duas: quem publica esconde a que não usar.
+- **Versão com textos e imagens próprios** (ex.: "Escolha seu combo" diferente em algumas cidades): não precisa vir no HTML. No passo Seções, **Duplicar** cria a cópia logo abaixo (`<id>-copia2`), com campos próprios terminados em `_copia2` que começam iguais aos da original. Preço, status, link e datas continuam os da cidade. Por isso: não termine nome de variável em `_copia` + número, e não prenda o comportamento do script a um `id` de dentro da seção (na cópia ele vira `<id>-copia2`); prefira classe ou `data-`.
 
 ---
 

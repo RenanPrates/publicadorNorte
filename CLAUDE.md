@@ -53,6 +53,7 @@ packages/motor/
     blocos.ts       @repetir/@agrupar/@se/@senao/@fim → árvore + erros
     detectar.ts     detectar(), inferirDono(), sincronizarVars(), colunas(), fórmulas padrão
     cadastro.ts     valor final de cada coluna (digitado/calculado), nomes de item e de arquivo, novaLinha()
+    copias.ts       cópia de seção (passo Seções → Duplicar): <id>-copiaN e variáveis _copiaN que herdam da original
     formulas.ts     avaliar() das fórmulas
     midia.ts        opções e padrão de mídia, refsDeArquivo(), ajustarTagsMidia()
     gerar.ts        gerar() → páginas + avisos
@@ -67,7 +68,7 @@ apps/web/           Next.js 16 (App Router). Ler node_modules/next/dist/docs ant
   proxy.ts          senha única da equipe (SENHA_EQUIPE); sem senha, só abre em localhost
   app/              telas: / (eventos) e /eventos/[slug]/[passo]; rotas em app/api
   componentes/      Editor (estado + salvamento automático) e um componente por passo
-  lib/comum/        tipos do evento, montagem (motor + mídia), arquivos (sha do git)
+  lib/comum/        tipos do evento, montagem (motor + mídia), arquivos (sha do git), pastas (passo Pastas: árvore, mover, remapear escolhas)
   lib/servidor/     github.ts (só fetch), armazenamento.ts e destino.ts (interfaces trocáveis), config.ts
 ```
 

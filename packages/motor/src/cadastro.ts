@@ -1,3 +1,4 @@
+import { origemCopia } from './copias';
 import { colunas, type Deteccao, TEXTOS_PADRAO } from './detectar';
 import { estaRealizado, type Automacao } from './datas';
 import { avaliar, nomesFormula } from './formulas';
@@ -80,6 +81,9 @@ export class Cadastro {
         if (midiaEscondida(escolha)) return MARCA_OCULTA;
         if (valorMidia(base, escolha, this.det, this.arquivos) === escolha) return escolha;
       }
+      // cópia de seção sem escolha própria: a mídia da seção original
+      const o = origemCopia(base);
+      if (o) return this.valorDe(this.linhaDaColuna(it, o), o, vistos);
       // padrão da cidade: a subpasta com o nome dela (galeria/sao-paulo/), se existir
       return valorMidia(base, undefined, this.det, this.arquivos, geral ? undefined : slug(it!.cidade || it!.etapa || '') || undefined);
     }
@@ -96,6 +100,9 @@ export class Cadastro {
       }
       return t;
     }
+    // cópia de seção sem texto próprio: o da seção original
+    const orig = origemCopia(base);
+    if (orig && !v?.formula) return this.valorDe(this.linhaDaColuna(it, orig), orig, vistos);
     if (base in TEXTOS_PADRAO && (v?.dono === 'geral' || !it)) return TEXTOS_PADRAO[base];
     if (base === 'status' && it && this.det.opcoes.status) return 'breve'; // sem status = em breve
     if (!v?.formula) return '';
@@ -108,6 +115,9 @@ export class Cadastro {
   /** o que a fórmula daria (para mostrar como placeholder e no botão ↺) */
   calculado(it: Linha | null, base: string): string {
     const v = this.vars[base];
+    // cópia de seção: o campo vazio mostra o valor da original
+    const orig = origemCopia(base);
+    if (orig && !v?.formula) return this.valorDe(this.linhaDaColuna(it, orig), orig);
     if (!v?.formula) return base in TEXTOS_PADRAO ? TEXTOS_PADRAO[base] : '';
     const r = avaliar(v.formula, (n) => numBR(this.valorDe(this.linhaDaColuna(it, n), n, new Set([base]))));
     return r == null ? '' : fmtBR(r);

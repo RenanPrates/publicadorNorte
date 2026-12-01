@@ -1,6 +1,6 @@
 'use client';
 // Estado do evento aberto: carrega uma vez, guarda as edições e salva sozinho (1 s depois da última mudança).
-import { Cadastro, detectar, FORMATOS, sincronizarVars, type Deteccao, type TipoPagina } from '@norte/motor';
+import { Cadastro, comCopias, detectar, FORMATOS, sincronizarVars, type Deteccao, type TipoPagina } from '@norte/motor';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,6 +13,7 @@ import { Topo } from './Topo';
 export const PASSOS = [
   ['evento', 'Evento', 'Nome e formato'],
   ['paginas', 'Páginas', 'Subir os HTMLs e a mídia'],
+  ['pastas', 'Pastas', 'Arquivos e pastas do site'],
   ['variaveis', 'Variáveis', 'O que muda em cada página'],
   ['cadastro', 'Cadastro', 'Valores das páginas'],
   ['midia', 'Mídia', 'Trocar imagens e vídeos'],
@@ -209,7 +210,8 @@ export function Editor({ slug, children }: { slug: string; children: React.React
     return () => window.removeEventListener('beforeunload', f);
   }, [estado]);
 
-  const det = useMemo(() => (dados ? detectar(dados.modelos, dados.evento.formato) : null), [dados?.modelos, dados?.evento.formato]);
+  // seções duplicadas no passo Seções entram na detecção: os campos da cópia aparecem no Cadastro e na Mídia
+  const det = useMemo(() => (dados ? detectar(comCopias(dados.modelos, dados.evento.secoes?.copias), dados.evento.formato) : null), [dados?.modelos, dados?.evento.formato, dados?.evento.secoes?.copias]);
   const vars = useMemo(() => (det && dados ? sincronizarVars(det, dados.evento.vars) : {}), [det, dados?.evento.vars]);
   const cad = useMemo(
     () => (det && dados ? new Cadastro(det, { ...dados.evento, vars, arquivos: dados.arquivos.map((a) => a.caminho), agora: new Date() }) : null),
@@ -233,6 +235,7 @@ export function Editor({ slug, children }: { slug: string; children: React.React
   const feito: Record<string, boolean> = {
     evento: !!ev.nome,
     paginas: FORMATOS[ev.formato].paginas.every((k) => dados.modelos[k] != null),
+    pastas: dados.arquivos.length > 0,
     variaveis: det.variaveis.size > 0,
     cadastro: ev.cidades.length > 0,
     midia: dados.arquivos.length > 0,
@@ -314,5 +317,5 @@ export function NavPassos({ passo }: { passo: Passo }) {
 
 /** sincroniza o estado das variáveis depois de um HTML novo (dono inferido, fórmulas padrão) */
 export function varsSincronizadas(e: Evento, modelos: Partial<Record<TipoPagina, string>>) {
-  return sincronizarVars(detectar(modelos, e.formato), e.vars);
+  return sincronizarVars(detectar(comCopias(modelos, e.secoes?.copias), e.formato), e.vars);
 }

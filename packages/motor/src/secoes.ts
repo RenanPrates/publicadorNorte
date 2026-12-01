@@ -20,6 +20,8 @@ export interface EscolhaSecoes {
   ordem?: Partial<Record<string, string[]>>;
   /** módulos de imagem por tipo de página (entram como seções: ordem e esconder valem para eles) */
   modulos?: Partial<Record<string, ModuloImagem[]>>;
+  /** cópias de seção por tipo de página ("Duplicar"): ver copias.ts */
+  copias?: Partial<Record<string, { de: string; n: number }[]>>;
 }
 
 export interface Bloco { id: string | null; abre: string; ini: number; fim: number; miolo: string }

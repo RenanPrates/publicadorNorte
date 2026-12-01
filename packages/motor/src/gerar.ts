@@ -12,6 +12,7 @@ import { ehMidia, trocarVars } from './variaveis';
 import { colocarModulos } from './modulos';
 import { aplicarSeo, colocarGtm, resolverSeo, type ContextoSeo, type Seo, type ValoresSeo } from './seo';
 import { ocultasDaPagina, removerSecoes, reordenarSecoes, type EscolhaSecoes } from './secoes';
+import { comCopias } from './copias';
 import { colocarRodape, rodapeDaPagina, type EscolhaRodape } from './rodape';
 import { colocarPatrocinios, montarPatrocinios, patrocinadoresFora, type EntradaPatrocinios } from './patrocinios';
 
@@ -308,7 +309,9 @@ class Montador {
 const RX_TEXTO_PADRAO_MARCADO = new RegExp('\\uE000(?:' + Object.keys(TEXTOS_PADRAO).join('|') + ')\\|[^\\uE001]*\\uE001([^\\uE002]*)\\uE002', 'g');
 
 /** Monta as páginas do evento: HTML-modelo + cadastro + mídia → páginas + avisos. Não altera a entrada. */
-export function gerar(e: EntradaGerar): ResultadoGerar {
+export function gerar(entrada: EntradaGerar): ResultadoGerar {
+  // seções duplicadas no passo Seções entram no HTML antes de tudo (detecção, cadastro e páginas)
+  const e: EntradaGerar = { ...entrada, modelos: comCopias(entrada.modelos, entrada.secoes?.copias) };
   const det = detectar(e.modelos, e.formato);
   const vars = sincronizarVars(det, e.vars);
   // One page: linha da lista sem nada preenchido (ex.: sobra de planilha) não entra no @repetir cidades

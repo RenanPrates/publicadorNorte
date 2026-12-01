@@ -193,6 +193,16 @@ Os tapumes de cards fixos dos casos H1–H4 são fixtures sintéticos em `packag
 | Q4 | SVG com script, onclick e javascript:; com e sem cor única | embutido limpo, com viewBox; sem cor fica o original; com cor, fill/stroke viram currentColor (menos none) |
 | Q5 | SVG com "@cidade_1" no texto | o @ fica como está (o módulo entra depois das variáveis) |
 
+## AB. Cópia de seção (passo Seções → Duplicar)
+
+| # | Entrada | Esperado |
+|---|---|---|
+| AB1 | cópia 2 (e 3) da seção `compra`; cópia de seção que não existe mais | entra logo depois da original (`compra-copia2`, `compra-copia3`, em ordem) e aparece na lista de seções; seção sumida: HTML igual; próximo número livre = maior + 1 |
+| AB2 | cópia com textos, mídia, `@se` de texto, preço, link, `@{parcelamento_1}x` e data | textos e mídia viram `_copia2` (inclusive no `@se`); nomes da base, datas, contagens e `url` ficam os mesmos |
+| AB3 | cópia com `id="info"`, `aria-controls="info"` e `href="#info"` | na cópia viram `info-copia2`; a original não muda |
+| AB4 | cópia sem valores próprios; depois com título e imagem próprios | sem valor: o texto e a imagem da original; com valor: o dela; a original continua igual; `@se` da cópia segue o valor herdado |
+| AB5 | cópia escondida no evento e mostrada numa cidade (com a original escondida nela); evento sem cópias | esconder e ordenar valem como para as seções; sem cópias o HTML não muda; as variáveis da cópia aparecem na detecção (preço não) |
+
 ## L. Rodapé
 
 | # | Entrada | Esperado |
@@ -328,6 +338,15 @@ Os tapumes de cards fixos dos casos H1–H4 são fixtures sintéticos em `packag
 | Z10 | combo com `sale_ok` falso numa cidade que já vendeu, evento publicado | esgotado, preço anterior mantido, motivo no resultado, site republicado |
 | Z11 | gerais com `combo1_link_inscricao` da loja (4 provas, R$ 549, cheio 1.149,96, 12x, Prime 10%) e `combo2_link_inscricao` de outro site; cidade sem link | `combo1_`: 549, 1.149,96, 52%, 600,96, 12x 45,75, Prime 494,10 e 41,17, economia 655,86, selo 57, por prova 137,25 e 123,52, aberta; combo2 e a cidade intocados; resultado só com `geral:combo1`; sem mudança não grava; fora de venda vira em breve com os preços |
 | Z12 | cidade SP com `combo1_link_inscricao` da loja (R$ 549, cheio 1.149,96, 12x, Prime 10%) e `combo2_link_inscricao` vazio; cidade RJ sem link de combo | linha de SP ganha `combo1_`: 549, 1.149,96, 12x 45,75, Prime 494,10 e 41,17, aberta (só essas colunas); RJ e gerais intocados; resultado só `sp:combo1` ("São Paulo · nome"); fora de venda vira em breve com os preços |
+
+## AC. Passo Pastas (apps/web, pastas.test.ts)
+
+| # | Entrada | Esperado |
+|---|---|---|
+| AC1 | caminhos da mídia e uma pasta criada na tela | lista todas as pastas (com as intermediárias); conteúdo de cada pasta = subpastas diretas e arquivos dela; a pasta criada aparece vazia |
+| AC2 | mover arquivo e pasta para outra pasta; pasta para dentro dela mesma; destino com arquivo de mesmo nome | a pasta vai inteira (destino/nome/…); dentro dela mesma: erro; mesmo lugar: nada; nome ocupado: conflito (não move) |
+| AC3 | mover com escolhas no evento (geral, por cidade escondida, galeria), texto que cita o caminho e publicação antiga | a lista de arquivos e as escolhas acompanham (inclusive `!oculta:`); texto livre e histórico de publicações não mudam |
+| AC4 | nome de pasta nova com barra, ponto no começo ou vazio | recusado; espaços nas pontas saem |
 
 ## X. Publicação agendada (apps/web, automacao.test.ts)
 

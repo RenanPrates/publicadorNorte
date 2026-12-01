@@ -11,6 +11,7 @@ Uso: equipe da Norte Marketing. Primeira entrega sem login. Prioridade absoluta:
 | 4 | Login, convite e papéis | mapeado |
 | 5 | Patrocinadores (banco + seção padrão) | feito (aba Patrocínios em cards com "onde aparece" e edição rápida, cotas por evento, composição por página, atualização pendente); falta o login só de patrocínios (fase 4) |
 | 6 | Data, local e preço vindos de API | mapeado |
+| — | Passo Pastas (navegar, mover, enviar, baixar), Duplicar seção, baixar mídia | feito (01/12/2026) |
 
 ---
 
