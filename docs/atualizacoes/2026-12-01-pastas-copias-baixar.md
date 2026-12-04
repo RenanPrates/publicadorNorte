@@ -99,6 +99,8 @@ Regras do projeto que valem aqui: o motor não muda sem teste; nada de apagar da
 
 ## 5. Percurso pelo link do Google My Maps (painel no Cadastro)
 
+> **Atualizado em 04/12:** o formato A (percursos genéricos) passou a ser **por etapa**. A versão valendo está em `2026-12-04-percurso-google-my-maps.md`.
+
 **Ainda não feito em nenhum dos dois apps.** O lado do HTML já está pronto: o modelo do Circuito do Sol v6 tem o mapa e os campos de link. Falta o admin baixar o KML e gravar o percurso.
 
 **Por que não uma aba nova:** o link é de cada cidade e o resultado é mídia por cidade; quem publica já edita esses dados no Cadastro. Fica como um painel **"Percurso (Google My Maps)"** dentro do Cadastro, igual ao "Preços do Odoo".
