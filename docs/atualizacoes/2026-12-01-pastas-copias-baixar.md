@@ -103,28 +103,39 @@ Regras do projeto que valem aqui: o motor não muda sem teste; nada de apagar da
 
 **Por que não uma aba nova:** o link é de cada cidade e o resultado é mídia por cidade; quem publica já edita esses dados no Cadastro. Fica como um painel **"Percurso (Google My Maps)"** dentro do Cadastro, igual ao "Preços do Odoo".
 
-### O que o HTML espera (contrato, Circuito do Sol v6)
+### O que o HTML espera (contrato)
 
-- **Links:** colunas de cidade `percurso_km5_link`, `percurso_km10_link`, `percurso_km15_link`. Regra geral: qualquer coluna de cidade que bata com `/^percurso_km(\d+)_link$/`.
-- **Percurso de cada cidade e distância:**
-  - Variável de mídia por cidade: `arquivo_percurso_km<N>`.
-  - Arquivo: `_media/praca/percurso/<slug-da-cidade>/km<N>.json`. O padrão de cada cidade já vem da subpasta com o nome dela.
-- **Formato do JSON:**
-  ```json
-  { "cidade": "São Paulo", "km": 5,
-    "rota": [[lon, lat], …], "largada": [lon, lat], "chegada": [lon, lat],
-    "marcas": [{ "t": "km", "n": 1, "ll": [lon, lat] }, { "t": "agua", "n": 2, "ll": [lon, lat] }] }
-  ```
-  Exemplo pronto: `_media/praca/percurso/sao-paulo/km5.json` do pacote `circuito-do-sol-publicador-v6`.
-- **O que a página faz sozinha:**
-  - O script ignora arquivo de outra cidade, comparando o campo `cidade`.
-  - Esconde a distância sem percurso.
-  - Sem nenhum percurso, esconde o módulo e o link "Percurso" do menu.
-  - Também lê KML direto, se um dia a mídia aceitar `.kml`.
+Dois formatos de colunas de cidade. O admin precisa aceitar os dois.
+
+**A. Percursos genéricos (Circuito das Estações 2027, o formato novo).** A distância não está no nome da coluna, porque cada cidade tem percursos diferentes.
+- Até 4 percursos por cidade, `N` = 1 a 4:
+  - `percursoN_km`: a distância digitada (ex.: `5`, `10`, `21,1`, com vírgula ou ponto);
+  - `percursoN_link`: o link do My Maps;
+  - mídia `arquivo_percurso_rotaN`, arquivo `_media/praca/percurso/<slug-da-cidade>/rotaN.json`.
+- Regra geral: coluna de cidade que bata com `/^percurso(\d+)_link$/`, com a distância em `percurso<N>_km`.
+- No JSON, `"km"` = o número de `percursoN_km` (vírgula vira ponto). Sem `percursoN_km`, não buscar e mostrar "Falta a distância do percurso N".
+- A página monta os botões de distância a partir desses arquivos e mostra só as distâncias que estão na coluna `distancias` de cada etapa.
+
+**B. Distância no nome (Circuito do Sol v6).**
+- Colunas `percurso_km5_link`, `percurso_km10_link`, …: `/^percurso_km(\d+)_link$/`.
+- Mídia `arquivo_percurso_km<N>`, arquivo `_media/praca/percurso/<slug-da-cidade>/km<N>.json`, `"km"` = N.
+
+**Formato do JSON (os dois):**
+```json
+{ "cidade": "São Paulo", "km": 5,
+  "rota": [[lon, lat], …], "largada": [lon, lat], "chegada": [lon, lat],
+  "marcas": [{ "t": "km", "n": 1, "ll": [lon, lat] }, { "t": "agua", "n": 2, "ll": [lon, lat] }] }
+```
+Exemplo pronto: `_media/praca/percurso/sao-paulo/km5.json` do pacote `circuito-do-sol-publicador-v6`.
+
+**O que a página faz sozinha:**
+- Ignora arquivo de outra cidade, comparando o campo `cidade`.
+- Esconde a distância sem percurso.
+- Sem nenhum percurso, mostra "Percurso em breve" (Estações) ou esconde o módulo e o link do menu (Sol).
 
 ### O que fazer no admin
 
-1. **Baixar no servidor.** Quando um campo `percurso_km<N>_link` recebe ou troca um link do My Maps (`google.com/maps/d/viewer?mid=…`, `/edit?mid=…`, `/u/0/…`), baixar `https://www.google.com/maps/d/kml?mid=<mid>&forcekml=1`. Sem `forcekml` vem KMZ. O navegador não consegue fazer isso, porque o Google não libera CORS.
+1. **Baixar no servidor.** Quando um campo de link de percurso (formato A ou B) recebe ou troca um link do My Maps (`google.com/maps/d/viewer?mid=…`, `/edit?mid=…`, `/u/0/…`), baixar `https://www.google.com/maps/d/kml?mid=<mid>&forcekml=1`. Sem `forcekml` vem KMZ. O navegador não consegue fazer isso, porque o Google não libera CORS.
 
 2. **Ler o KML.**
    - O Worker não tem DOMParser: use um leitor leve.
@@ -139,20 +150,19 @@ Regras do projeto que valem aqui: o motor não muda sem teste; nada de apagar da
    - Simplificar a rota (Douglas-Peucker, ~2 m).
 
 3. **Gravar o JSON.**
-   - `"cidade"` = nome da cidade e `"km"` = N.
-   - Caminho: `_media/praca/percurso/<slug-da-cidade>/km<N>.json`.
-   - Marcar como escolha da cidade em `arquivo_percurso_km<N>`.
+   - `"cidade"` = nome da cidade; `"km"` = a distância (A: `percursoN_km`; B: N).
+   - Caminho e escolha da cidade: A → `rotaN.json` em `arquivo_percurso_rotaN`; B → `km<N>.json` em `arquivo_percurso_km<N>`.
    - Não guardar `.kml`: a mídia não aceita esse tipo e o HTML espera o JSON.
 
 4. **Painel no Cadastro.**
    - Aparece só quando o HTML tem as colunas de link.
-   - Por cidade e distância, mostra "atualizado (x km, y pontos de hidratação)" ou o erro: "Não consegui ler o mapa. Confira se ele está público: Compartilhar → Qualquer pessoa com o link."
+   - Por cidade e percurso, mostra "atualizado (x km, y pontos de hidratação)" ou o erro: "Não consegui ler o mapa. Confira se ele está público: Compartilhar → Qualquer pessoa com o link."
    - Botão "Buscar de novo".
    - Link apagado: o arquivo fica, porque não se apagam dados sem confirmação.
 
 5. **Limite de CPU do Worker.** KML grande é processado em pedido próprio, nunca dentro da publicação.
 
 6. **Testes e documentação.**
-   - Testes da leitura do KML: rota, largada e chegada, km, hidratação, camadas por distância e mapa não público.
+   - Testes da leitura do KML: rota, largada e chegada, km, hidratação, camadas por distância, os dois formatos de coluna e mapa não público.
    - Atualizar `GUIA_VARIAVEIS_HTML.md`, `ESPECIFICACAO.md` e `CASOS_DE_TESTE.md`.
    - Não mexer em `.github/workflows`.
