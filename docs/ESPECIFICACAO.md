@@ -53,7 +53,7 @@ Na prévia editável, o "A confirmar" no `@senao` de um `@se campo` vazio vira o
 4b. No Cadastro: blocos numerados das variáveis gerais (tema1…temaN) com Adicionar e Tirar (viram bloco com 3 números ou mais, ou com 2 que têm os mesmos campos; `titulo_linha1`/`titulo_linha2` ficam soltos; o nome inteiro antes do número separa as listas, `material_capa_linha` ≠ `hero_linha`), busca, campos que crescem com o texto, desfazer/refazer no topo (Ctrl+Z fora dos campos) e o botão "Campos | ✎ Na prévia": na prévia, os textos que vêm do cadastro ficam editáveis e a prévia atualiza sem recarregar.
 5. **Mídia**: por página e por seção, miniaturas das opções de cada variável de mídia; clicar escolhe; cada miniatura tem **Baixar** (o arquivo original). Prévia ao lado. Os blocos podem ser arrastados para outra ordem (só na tela; o site não muda).
 6. **Patrocínios**: por página interna (a página do One page, cada praça no tapume + praça, cada etapa no formato com etapas; o tapume não tem), a seção de patrocinadores montada com cotas e logos do banco geral. Prévia ao lado.
-7. **Seções**: por página, as seções do HTML com Mostrar/Esconder (no evento todo, por cidade e, na página da etapa, por etapa), arrastar para mudar a ordem **na página gerada** e **Duplicar** (seção 6.5b). Prévia ao lado.
+7. **Seções**: por página, as seções do HTML com Mostrar/Esconder (no evento todo e por cidade), arrastar para mudar a ordem **na página gerada** e **Duplicar** (seção 6.5b). Prévia ao lado.
 8. **Conferir**: lista de páginas que serão geradas, avisos (seção 10) e prévia celular/desktop.
 
 Toda prévia tem, no cabeçalho, **Recarregar** (carrega a página de novo na mesma rolagem) e **Sem animação**: a página passa a ver "menos movimento" (`prefers-reduced-motion: reduce` no CSS e no `matchMedia`), e as aberturas e animações de carregamento que respeitam isso não tocam a cada atualização. A escolha fica guardada neste navegador e não muda o site publicado.
@@ -214,7 +214,7 @@ Em cada página gerada, nesta ordem: reordena as seções (6.5), tira as seçõe
 - Página de cidade: geral, depois a exceção da cidade. Página de etapa: geral, exceção da cidade, exceção da etapa. Tapume: só o geral.
 - Esconder tira a seção inteira e os links `href="#id"`; item de menu (`<li>`) que só tem esse link sai junto.
 - Ordem: por tipo de página (vale para todas as páginas daquele tipo), guardada como lista de ids. As seções com id trocam de lugar entre si; o resto do HTML (e seções sem id) fica onde estava. Seção nova no HTML (fora da ordem salva) entra logo depois da que vinha antes dela. Os links do menu não mudam de ordem.
-- Tela: passo **Seções**, por página, com a lista arrastável (alça ⠿ ou setas ↑↓), Mostrar/Esconder para o evento todo e, com uma cidade escolhida, "igual ao evento / mostrar / esconder"; na página da etapa, o seletor **Etapa** ("Todas desta cidade" ou uma etapa) põe a exceção só naquela etapa ("igual à cidade / mostrar / esconder"; vale evento → cidade → etapa, chave em `secoes.porLinha[<_id da etapa>]`); "Voltar à ordem do HTML" desfaz a ordem. Prévia ao lado.
+- Tela: passo **Seções**, por página, com a lista arrastável (alça ⠿ ou setas ↑↓), Mostrar/Esconder para o evento todo e, com uma cidade escolhida, "igual ao evento / mostrar / esconder"; "Voltar à ordem do HTML" desfaz a ordem. Prévia ao lado.
 
 ### 6.5b Cópia de seção (Duplicar)
 

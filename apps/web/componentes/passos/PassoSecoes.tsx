@@ -1,5 +1,5 @@
 'use client';
-// Seções da página: ordem (arrastar muda a ordem na página gerada), mostrar/esconder (no evento todo, por cidade e, na página da etapa, por etapa)
+// Seções da página: ordem (arrastar muda a ordem na página gerada), mostrar/esconder (no evento todo e por cidade)
 // e duplicar (a cópia tem textos e imagens próprios, que começam iguais aos da original).
 import { colocarCopias, colocarModulos, ehModulo, FORMATOS, lerIdCopia, NOME_PAGINA, ordemFinal, proximaCopia, RODAPE_HTML, secoesDe, temRodapeHtml, type TipoPagina } from '@norte/motor';
 import Link from 'next/link';
@@ -35,8 +35,6 @@ function Secoes() {
   const paginas = FORMATOS[evento.formato].paginas.filter((k) => modelos[k] != null);
   const [pag, setPag] = useState<TipoPagina>(paginas.includes('praca') ? 'praca' : paginas[0]);
   const [linhaId, setLinhaId] = useState<string>(evento.cidades[0]?._id || '');
-  // página da etapa: "" = todas as etapas da cidade (exceção da cidade); senão a exceção vale só nessa etapa
-  const [etapaEscolhida, setEtapaId] = useState('');
   const html = modelos[pag];
   // seções do HTML + módulos de imagem (entram como seções no fim; a ordem salva põe cada um no lugar)
   const mods = modulosDe(evento, pag);
@@ -52,25 +50,9 @@ function Secoes() {
 
   const porCidade = pag !== 'tapume' && pag !== 'unica' && !!linhaId;
   const cidade = evento.cidades.find((c) => c._id === linhaId);
-  const etapasDaCidade = pag === 'etapa' ? evento.etapas.filter((x) => x._cidade === linhaId) : [];
-  const etapa = etapasDaCidade.find((x) => x._id === etapaEscolhida);
-  /** linha que recebe a exceção: a etapa escolhida ou a cidade */
-  const alvoId = etapa ? etapa._id : linhaId;
-  const ondeNome = cidade ? cad.nomeItem('cidade', cidade) + (etapa ? ' · ' + cad.nomeItem('etapa', etapa) : '') : '';
   const chave = (id: string) => `${pag}#${id}`;
   const ocultaGeral = (id: string) => (evento.secoes?.ocultas || []).includes(chave(id));
-  const excecaoDe = (l: string, id: string): boolean | undefined => evento.secoes?.porLinha?.[l]?.[chave(id)];
-  const excecao = (id: string): boolean | undefined => excecaoDe(alvoId, id);
-  /** como fica na página escolhida: evento todo → cidade → etapa */
-  const visivelAqui = (id: string): boolean => {
-    let v = !ocultaGeral(id);
-    if (!porCidade || !cidade) return v;
-    v = excecaoDe(linhaId, id) ?? v;
-    return etapa ? excecaoDe(etapa._id, id) ?? v : v;
-  };
-  /** o que "igual" herda: o evento (cidade) ou a cidade (etapa) */
-  const herdado = (id: string): boolean => (etapa ? excecaoDe(linhaId, id) ?? !ocultaGeral(id) : !ocultaGeral(id));
-  const nomeIgual = (id: string) => `Em ${ondeNome}: igual ${etapa ? 'à cidade' : 'ao evento'} (${herdado(id) ? 'mostrar' : 'esconder'})`;
+  const excecao = (id: string): boolean | undefined => evento.secoes?.porLinha?.[linhaId]?.[chave(id)];
 
   function setGeral(id: string, mostrar: boolean) {
     alterar((e) => {
@@ -84,11 +66,11 @@ function Secoes() {
     alterar((e) => {
       const s = garantir(e);
       const k = chave(id);
-      const mapa = { ...(s.porLinha?.[alvoId] || {}) };
+      const mapa = { ...(s.porLinha?.[linhaId] || {}) };
       if (valor === 'igual') delete mapa[k];
       else mapa[k] = valor === 'mostrar';
-      s.porLinha = { ...(s.porLinha || {}), [alvoId]: mapa };
-      if (!Object.keys(mapa).length) delete s.porLinha[alvoId];
+      s.porLinha = { ...(s.porLinha || {}), [linhaId]: mapa };
+      if (!Object.keys(mapa).length) delete s.porLinha[linhaId];
     });
   }
   /** cópia nova logo depois da original: textos e imagens começam iguais e mudam nos campos _copiaN */
@@ -126,27 +108,19 @@ function Secoes() {
 
   const ev = useDeferredValue(evento);
   const resultado = useMemo(() => gerarEvento(ev, modelos, arquivos, banco), [ev, modelos, arquivos, banco]);
-  const pagina = resultado.paginas.find((p) => p.tipo === pag && (pag === 'tapume' || (p.cidadeId === linhaId && (!etapa || p.etapaId === etapa._id)))) || resultado.paginas.find((p) => p.tipo === pag);
+  const pagina = resultado.paginas.find((p) => p.tipo === pag && (pag === 'tapume' || p.cidadeId === linhaId)) || resultado.paginas.find((p) => p.tipo === pag);
 
   return (
     <>
-      <Cabecalho passo="secoes" titulo="Seções da página">Arraste para mudar a ordem das seções na página. Esconda o que não deve aparecer, no evento todo, só numa cidade ou só numa etapa. Duplique uma seção para ter uma versão com textos e imagens próprios. Dá para pôr módulos de imagem entre as seções. A prévia mostra o resultado.</Cabecalho>
+      <Cabecalho passo="secoes" titulo="Seções da página">Arraste para mudar a ordem das seções na página. Esconda o que não deve aparecer, no evento todo ou só numa cidade. Duplique uma seção para ter uma versão com textos e imagens próprios. Dá para pôr módulos de imagem entre as seções. A prévia mostra o resultado.</Cabecalho>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <div className="seg" role="group" aria-label="Página">
           {paginas.map((k) => <button key={k} type="button" aria-pressed={pag === k} onClick={() => setPag(k)}>{NOME_PAGINA[k]}</button>)}
         </div>
         {evento.cidades.length > 0 && pag !== 'tapume' && (
           <label className="row small" style={{ gap: 6 }}>Cidade:
-            <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} value={linhaId} onChange={(e) => { setLinhaId(e.target.value); setEtapaId(''); }}>
+            <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} value={linhaId} onChange={(e) => setLinhaId(e.target.value)}>
               {evento.cidades.map((c) => <option key={c._id} value={c._id}>{cad.nomeItem('cidade', c)}</option>)}
-            </select>
-          </label>
-        )}
-        {etapasDaCidade.length > 0 && (
-          <label className="row small" style={{ gap: 6 }}>Etapa:
-            <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} value={etapa ? etapa._id : ''} onChange={(e) => setEtapaId(e.target.value)}>
-              <option value="">Todas desta cidade</option>
-              {etapasDaCidade.map((x) => <option key={x._id} value={x._id}>{cad.nomeItem('etapa', x)}</option>)}
             </select>
           </label>
         )}
@@ -165,7 +139,7 @@ function Secoes() {
               {secoes.map((s, i) => {
                 const geralVisivel = !ocultaGeral(s.id);
                 const exc = excecao(s.id);
-                const aqui = visivelAqui(s.id);
+                const aqui = porCidade && cidade ? exc ?? geralVisivel : geralVisivel;
                 const copia = lerIdCopia(s.id);
                 return (
                   <div key={s.id} id={'secao-' + s.id} className={'secao-item' + (aqui ? '' : ' escondida')} {...alvo(i)}>
@@ -181,12 +155,12 @@ function Secoes() {
                         <button type="button" aria-pressed={!geralVisivel} onClick={() => setGeral(s.id, false)}>Esconder</button>
                       </span>
                       {porCidade && cidade && (
-                        <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} aria-label={`${s.nome} em ${ondeNome}`}
+                        <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} aria-label={`${s.nome} em ${cad.nomeItem('cidade', cidade)}`}
                           value={exc === undefined ? 'igual' : exc ? 'mostrar' : 'esconder'}
                           onChange={(e) => setCidade(s.id, e.target.value as 'igual' | 'mostrar' | 'esconder')}>
-                          <option value="igual">{nomeIgual(s.id)}</option>
-                          <option value="mostrar">Em {ondeNome}: mostrar</option>
-                          <option value="esconder">Em {ondeNome}: esconder</option>
+                          <option value="igual">Em {cad.nomeItem('cidade', cidade)}: igual ao evento</option>
+                          <option value="mostrar">Em {cad.nomeItem('cidade', cidade)}: mostrar</option>
+                          <option value="esconder">Em {cad.nomeItem('cidade', cidade)}: esconder</option>
                         </select>
                       )}
                     </div>
@@ -213,7 +187,7 @@ function Secoes() {
           {temRodape && (() => {
             const geralVisivel = !ocultaGeral(RODAPE_HTML);
             const exc = excecao(RODAPE_HTML);
-            const aqui = visivelAqui(RODAPE_HTML);
+            const aqui = porCidade && cidade ? exc ?? geralVisivel : geralVisivel;
             return (
               <div className={'secao-item' + (aqui ? '' : ' escondida')}>
                 <span className="alca-w" aria-hidden="true" style={{ width: 66 }} />
@@ -225,12 +199,12 @@ function Secoes() {
                     <button type="button" aria-pressed={!geralVisivel} onClick={() => setGeral(RODAPE_HTML, false)}>Esconder</button>
                   </span>
                   {porCidade && cidade && (
-                    <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} aria-label={`Rodapé do HTML em ${ondeNome}`}
+                    <select className="inp" style={{ width: 'auto', padding: '6px 10px' }} aria-label={`Rodapé do HTML em ${cad.nomeItem('cidade', cidade)}`}
                       value={exc === undefined ? 'igual' : exc ? 'mostrar' : 'esconder'}
                       onChange={(e) => setCidade(RODAPE_HTML, e.target.value as 'igual' | 'mostrar' | 'esconder')}>
-                      <option value="igual">{nomeIgual(RODAPE_HTML)}</option>
-                      <option value="mostrar">Em {ondeNome}: mostrar</option>
-                      <option value="esconder">Em {ondeNome}: esconder</option>
+                      <option value="igual">Em {cad.nomeItem('cidade', cidade)}: igual ao evento</option>
+                      <option value="mostrar">Em {cad.nomeItem('cidade', cidade)}: mostrar</option>
+                      <option value="esconder">Em {cad.nomeItem('cidade', cidade)}: esconder</option>
                     </select>
                   )}
                 </div>
