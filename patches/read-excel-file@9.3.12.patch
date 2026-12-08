@@ -1,0 +1,36 @@
+diff --git a/commonjs/saxen/parser.js b/commonjs/saxen/parser.js
+index 5d39971c7afb6230dbb16efd0b6a9e6f7c8743ad..6052a0f166f59cb30cf080ab845b5dbf6df50510 100644
+--- a/commonjs/saxen/parser.js
++++ b/commonjs/saxen/parser.js
+@@ -38,11 +38,11 @@ function Parser_(options) {
+ 
+     // decimal encoded char
+     if (d) {
+-      return fromCharCode(d);
++      return String.fromCodePoint(d);
+     }
+ 
+     // hex encoded char
+-    return fromCharCode(parseInt(x, 16));
++    return String.fromCodePoint(parseInt(x, 16));
+   }
+ 
+   /**
+diff --git a/modules/saxen/parser.js b/modules/saxen/parser.js
+index 07b7c6aaaa7889892ba1f6876bd9843a1ff2eb56..6a8ee98270a1e75e06a4d6a5b650d476e807a326 100644
+--- a/modules/saxen/parser.js
++++ b/modules/saxen/parser.js
+@@ -32,11 +32,11 @@ export default function Parser_(options) {
+ 
+     // decimal encoded char
+     if (d) {
+-      return fromCharCode(d);
++      return String.fromCodePoint(d);
+     }
+ 
+     // hex encoded char
+-    return fromCharCode(parseInt(x, 16));
++    return String.fromCodePoint(parseInt(x, 16));
+   }
+ 
+   /**

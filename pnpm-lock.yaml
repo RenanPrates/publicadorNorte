@@ -162,6 +162,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  read-excel-file@9.3.12: e67d609317e6630d2556e186b0c41b394b5dc0ac05d7d34d40e49d6c99bd1993
+
 importers:
 
   .: {}
@@ -185,7 +188,7 @@ importers:
         version: 19.3.0(react@19.3.0)
       read-excel-file:
         specifier: ^9.3.12
-        version: 9.3.12
+        version: 9.3.12(patch_hash=e67d609317e6630d2556e186b0c41b394b5dc0ac05d7d34d40e49d6c99bd1993)
       write-excel-file:
         specifier: ^4.1.1
         version: 4.1.1
@@ -5138,7 +5141,7 @@ snapshots:
 
   react@19.3.0: {}
 
-  read-excel-file@9.3.12:
+  read-excel-file@9.3.12(patch_hash=e67d609317e6630d2556e186b0c41b394b5dc0ac05d7d34d40e49d6c99bd1993):
     dependencies:
       fflate: 0.8.3
       saxen: 11.2.0

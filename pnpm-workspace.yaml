@@ -6,3 +6,6 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+
+patchedDependencies:
+  read-excel-file@9.3.12: patches/read-excel-file@9.3.12.patch
