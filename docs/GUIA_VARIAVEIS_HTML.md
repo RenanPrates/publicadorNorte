@@ -82,7 +82,7 @@ Não existe "texto genérico que não muda": se aparece na tela, vira variável.
 ### 1.2 Links e arquivos para baixar
 - Links: `@link_inscricao` (base), `@link_whatsapp`, `@link_email`, `@link_instagram`, `@link_youtube`, `@link_mapa`… Todo `<a href>` que leva para fora usa uma variável.
 - **Botões de compra** ("Garantir", "Quero aproveitar", barra fixa) levam para o carrinho (`@link_inscricao_1`) quando a cidade está aberta, não para uma âncora da página.
-- **Logos** do topo e do rodapé são links para a página inicial. Na praça e na etapa, a home é `index.html` (as páginas das cidades ficam na mesma pasta: `sao-paulo.html`).
+- **Logos** do topo e do rodapé levam **sempre** para a primeira página do site: `href="index.html"` em todas as páginas (na praça e na etapa, `index.html` é o tapume; as páginas das cidades ficam na mesma pasta: `sao-paulo.html`). Sem link para fora no logo e sem script que mude o clique (rolar até uma seção, trocar de aba).
 - Não escreva `target="_blank"`: o publicador abre em nova aba todo link que sai do site (âncoras `#…` e páginas do próprio site, não). Cada campo de link tem a opção "abrir na mesma aba" no publicador.
 - **Arquivo para baixar (PDF)**: variável `@arquivo_<secao>_<nome>`, com o PDF em `_media/<pagina>/<secao>/`. **Cada PDF na sua própria pasta**, sem imagens junto (a variável `@arquivo_` também aceita imagem e pegaria a capa por engano). Pasta vazia = variável vazia = o botão some:
 
