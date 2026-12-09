@@ -24,6 +24,11 @@ describe('arquivo rápido', () => {
     expect(g.pedidos[0].url).toBe(`https://api.github.com/repos/dono/repo/git/blobs/${SHA}`);
   });
 
+  it('script, estilo e JSON da _media (ex.: biblioteca do mapa) vão com o tipo certo', async () => {
+    const tipo = async (n: string) => (await servirArquivoRapido(new Request(`https://p.workers.dev/api/arquivos/${SHA}?n=${n}`), env, github().f))!.headers.get('Content-Type');
+    expect([await tipo('maplibre-gl.js'), await tipo('maplibre-gl.css'), await tipo('km5.json')]).toEqual(['text/javascript; charset=utf-8', 'text/css; charset=utf-8', 'application/json']);
+  });
+
   it('trecho (vídeo): repassa o 206 do GitHub; sem 206, segue para a rota do Next', async () => {
     const pedido = () => new Request(`https://p.workers.dev/api/arquivos/${SHA}?n=v.mp4`, { headers: { Range: 'bytes=0-1' } });
     const ok = github(206, { 'Content-Range': 'bytes 0-1/10' });

@@ -7,6 +7,7 @@ import type { AmbienteSites } from './sitesProducao';
 const TIPOS: Record<string, string> = {
   webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', avif: 'image/avif', ico: 'image/x-icon',
   mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', pdf: 'application/pdf',
+  css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json',
 };
 
 export async function servirArquivoRapido(req: Request, env: AmbienteSites, buscar: typeof fetch = fetch): Promise<Response | null> {
