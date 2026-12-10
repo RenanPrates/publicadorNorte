@@ -31,6 +31,12 @@ describe('R. SEO e compartilhamento', () => {
     expect(lerSeo(aplicarSeo(sem, { nomeEvento: 'Cuidar' }, { cidade: 'Cotia' })).titulo).toBe('Cuidar · Cotia');
   });
 
+  it('R2b: parágrafo dentro de <script> (template do JS) ou com variável sem trocar não vira descrição', () => {
+    const html = '<html><head></head><body><p class="sub">Curto</p><script>const t = `<p class="prova">${esc(e.km)} + ${e.obs} ${TX("aviso")} obstáculos e muita lama</p>`;</script>'
+      + '<p>Texto com @variavel_sem_valor que ainda não foi trocada pelo cadastro</p><p>A corrida de obstáculos mais brava do Brasil chega à sua cidade.</p></body></html>';
+    expect(lerSeo(aplicarSeo(html, { nomeEvento: 'Bravus' }, {})).descricao).toBe('A corrida de obstáculos mais brava do Brasil chega à sua cidade.');
+  });
+
   it('R3: preenchido vale; {cidade}/{evento} trocados; aspas e < escapados; favicon e imagem com o caminho da mídia', () => {
     const seo = {
       nomeEvento: 'Cuidar', titulo: '{evento} <grátis>', descricao: 'Venha "já"',

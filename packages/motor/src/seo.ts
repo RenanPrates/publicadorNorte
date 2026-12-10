@@ -85,7 +85,8 @@ export function lerSeo(html: string) {
 
 /** primeira foto da página (jpg/png/webp/avif/gif; svg costuma ser logo) */
 function primeiraFoto(html: string): string | undefined {
-  const corpo = /<body\b[\s\S]*$/i.exec(html)?.[0] || html;
+  // parágrafo de verdade: o que está dentro de script/style/template é código, não texto da página
+  const corpo = (/<body\b[\s\S]*$/i.exec(html)?.[0] || html).replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
   for (const m of corpo.matchAll(/<img\b[^>]*>/gi)) {
     const src = atributo(m[0], 'src');
     if (src && /\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i.test(src) && !/^data:/i.test(src)) return src;
@@ -95,10 +96,11 @@ function primeiraFoto(html: string): string | undefined {
 
 /** primeiro parágrafo com texto de verdade */
 function primeiroParagrafo(html: string): string | undefined {
-  const corpo = /<body\b[\s\S]*$/i.exec(html)?.[0] || html;
+  // parágrafo de verdade: o que está dentro de script/style/template é código, não texto da página
+  const corpo = (/<body\b[\s\S]*$/i.exec(html)?.[0] || html).replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
   for (const m of corpo.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
     const t = texto(m[1]);
-    if (t.length >= 40) return t;
+    if (t.length >= 40 && !/\$\{|@[a-z]/i.test(t)) return t;
   }
   return undefined;
 }

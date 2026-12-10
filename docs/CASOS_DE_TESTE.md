@@ -259,6 +259,7 @@ Os tapumes de cards fixos dos casos H1–H4 são fixtures sintéticos em `packag
 |---|---|---|
 | R1 | tudo vazio, HTML com title, description e favicon | título/descrição do HTML; og:title/og:description copiam; og:image = primeira foto (jpg/png/webp, não svg); favicon do HTML; tags sem duplicar |
 | R2 | HTML sem title nem description | título = nome do evento (na cidade: "evento · cidade"); descrição = primeiro parágrafo com 40+ caracteres, cortado em ~155 sem quebrar palavra, com "…" |
+| R2b | parágrafo dentro de `<script>`/`<style>`/`<template>`, ou com `${…}`/`@variável` sem trocar | não vira descrição; vale o próximo parágrafo de verdade |
 | R3 | título, descrição, favicon e compartilhamento preenchidos | valem os preenchidos, com {evento} trocado e aspas/< escapados; favicon e imagem vão para o site |
 | R4 | com endereço do site | og:image e og:url absolutos (index.html → raiz) |
 | R6 | Google Tag Manager `GTM-MSZJ2K` (ou o código inteiro colado) | script logo depois do `<meta charset>` no `<head>` e o `<noscript>` logo depois do `<body>`; só com `comRastreio` (site publicado, não na prévia); HTML que já tem o contêiner não duplica |
